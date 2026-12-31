@@ -292,15 +292,15 @@ button{font:inherit;cursor:pointer;min-height:36px;color:inherit}
     </div>
   </div>
   <p class="lead">ジムバトルなどの一部定例イベントは割愛しています。</p>
-  <div class="pref-key"><span class="k-aichi">愛知県<em>AICHI</em></span><span class="k-gifu">岐阜県<em>GIFU</em></span><span class="k-mie">三重県<em>MIE</em></span><span class="k-medal">メダルグランプリ<em>MEDAL GP</em></span><span class="k-extra">エクストラバトル<em>EXTRA</em></span></div>
+  <div class="pref-key"><span class="k-aichi">愛知県<em>AICHI</em></span><span class="k-gifu">岐阜県<em>GIFU</em></span><span class="k-mie">三重県<em>MIE</em></span><span class="k-extra">エクストラバトル<em>EXTRA</em></span><span class="k-medal">メダルグランプリ<em>MEDAL GP</em></span></div>
 </header>
 
 <div class="controls" role="group" aria-label="絞り込みと表示切替">
   <div class="control-row"><span class="label">表示</span>
     <div class="segment-tabs" role="group" aria-label="表示タブの切替">
       <button type="button" id="seg-normal" aria-pressed="true">通常イベント</button>
-      <button type="button" id="seg-medal" class="seg-medal" aria-pressed="false">メダルグランプリ</button>
       <button type="button" id="seg-extra" class="seg-extra" aria-pressed="false">エクストラ</button>
+      <button type="button" id="seg-medal" class="seg-medal" aria-pressed="false">メダルグランプリ</button>
     </div>
   </div>
   <div class="control-row" id="month-row"><span class="label">月</span>
@@ -326,7 +326,7 @@ button{font:inherit;cursor:pointer;min-height:36px;color:inherit}
         <h2 id="cal-title">2027年1月</h2>
         <span class="cal-count" id="cal-count" aria-live="polite"></span>
         <span class="hint">日付をタップすると、その日のイベントを表示します</span>
-        <div class="legend"><span class="l-aichi">愛知県</span><span class="l-gifu">岐阜県</span><span class="l-mie">三重県</span><span class="l-medal" id="legend-medal" hidden>メダルグランプリ</span><span class="l-extra" id="legend-extra" hidden>エクストラバトル</span></div>
+        <div class="legend"><span class="l-aichi">愛知県</span><span class="l-gifu">岐阜県</span><span class="l-mie">三重県</span><span class="l-extra" id="legend-extra" hidden>エクストラバトル</span><span class="l-medal" id="legend-medal" hidden>メダルグランプリ</span></div>
       </div>
     <div class="cal-grid" id="cal-grid"></div>
     <h2 class="section-title" id="day-title"></h2>
@@ -357,8 +357,8 @@ var MEDAL_TYPE = "スペシャルメダルグランプリ";
 var EXTRA_TYPE = "エクストラバトル";
 var SEGMENTS = {
   normal:{label:"通常イベント", noun:"イベント"},
-  medal:{label:"メダルグランプリ", noun:"メダルグランプリ"},
-  extra:{label:"エクストラ", noun:"エクストラバトル"}
+  extra:{label:"エクストラ", noun:"エクストラバトル"},
+  medal:{label:"メダルグランプリ", noun:"メダルグランプリ"}
 };
 var WEEK = ["日","月","火","水","木","金","土"];
 var HOLIDAYS = {"2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日"};
@@ -371,7 +371,7 @@ function fmtMD(s){var d=parseDate(s);return (d.getMonth()+1)+"月"+d.getDate()+"
 function isUnknown(v){return v==="未確認"||v==="明記なし"||v==="未特定"||v==="不明"||v==="要確認";}
 function isExtra(e){return e.type===EXTRA_TYPE;}
 function isMedal(e){return e.type===MEDAL_TYPE;}
-/* 表示タブの振り分け: 通常=自主大会+公認自主イベント / メダル / エクストラ。
+/* 表示タブの振り分け: 通常=自主大会+公認自主イベント / エクストラ / メダル。
    交流会・ジムバトル等はどのタブにも表示しない */
 function inSegment(e,seg){
   if(seg==="medal")return isMedal(e);
@@ -415,14 +415,14 @@ function buildChips(rowId, values, key, dotClass){
 buildChips("pref-row",PREFS,"pref",{"愛知県":"dot-aichi","岐阜県":"dot-gifu","三重県":"dot-mie"});
 buildChips("type-row",TYPES,"type",null);
 
-/* segment tabs: 通常 / メダルグランプリ / エクストラ。
+/* segment tabs: 通常 / エクストラ / メダルグランプリ。
    種別フィルターは通常イベントのときだけ出す */
 function setSegment(seg){
   if(state.segment===seg)return;
   state.segment=seg;
   state.type="すべて";
   state.day=null;
-  ["normal","medal","extra"].forEach(function(k){
+  ["normal","extra","medal"].forEach(function(k){
     document.getElementById("seg-"+k).setAttribute("aria-pressed",seg===k?"true":"false");
   });
   document.getElementById("type-row").hidden = seg!=="normal";
@@ -430,8 +430,8 @@ function setSegment(seg){
   render();
 }
 document.getElementById("seg-normal").addEventListener("click",function(){setSegment("normal");});
-document.getElementById("seg-medal").addEventListener("click",function(){setSegment("medal");});
 document.getElementById("seg-extra").addEventListener("click",function(){setSegment("extra");});
+document.getElementById("seg-medal").addEventListener("click",function(){setSegment("medal");});
 Array.prototype.forEach.call(document.querySelectorAll(".month-chip"),function(b){
   b.addEventListener("click",function(){
     state.month=b.getAttribute("data-month");
